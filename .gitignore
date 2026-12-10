@@ -1,0 +1,29 @@
+# Dependencias
+node_modules/
+.pnpm-store/
+
+# Build
+dist/
+dist-ssr/
+*.local
+
+# Artefactos del service worker en modo dev (vite-plugin-pwa)
+dev-dist/
+
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Herramientas
+.opencode/
+.opencode-loop/
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

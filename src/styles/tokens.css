@@ -1,0 +1,192 @@
+/* ==========================================================================
+   CheSystem · Design tokens
+   Paleta tomada de la referencia (referencia/CheSystem · Prototipo.html).
+   Todos los componentes usan variables, así el tema claro/oscuro es gratis.
+   ========================================================================== */
+
+:root {
+  /* Superficies */
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #ffffff;
+  --muted: #f1f5f9;
+  --muted-2: #e9eef5;
+  --line: #e2e8f0;
+  --line2: #cbd5e1;
+
+  /* Texto */
+  --ink: #0f172a;
+  --ink2: #334155;
+  --ink3: #64748b;
+
+  /* Marca (vino Che Salame) */
+  --pri: #881337;
+  --prih: #9f1239;
+  --pri-ink: #881337;
+  --pri-soft: #fdf2f4;
+  --ring: #881337;
+
+  /* Estados */
+  --ok: #059669;
+  --ok-ink: #065f46;
+  --ok-bg: #d1fae5;
+  --ok-bd: #a7f3d0;
+  --warn: #d97706;
+  --warn-ink: #92400e;
+  --warn-bg: #fef3c7;
+  --warn-bd: #fde68a;
+  --crit: #dc2626;
+  --crit-ink: #991b1b;
+  --crit-bg: #fee2e2;
+  --crit-bd: #fecaca;
+  --info: #2563eb;
+  --info-ink: #1d4ed8;
+  --info-bg: #eff6ff;
+  --info-bd: #bfdbfe;
+
+  /* Sidebar */
+  --side: #1e293b;
+  --side-dark: #0f172a;
+  --s2: #8497b8;
+
+  /* Sombras */
+  --sh1: 0 1px 2px 0 rgba(15, 23, 42, 0.05);
+  --sh2: 0 4px 6px -1px rgba(15, 23, 42, 0.08), 0 2px 4px -2px rgba(15, 23, 42, 0.06);
+  --sh3: 0 20px 25px -5px rgba(15, 23, 42, 0.12), 0 8px 10px -6px rgba(15, 23, 42, 0.08);
+
+  /* Radios y medidas */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 14px;
+  --r-xl: 20px;
+  --tap: 44px; /* tamaño mínimo de objetivo táctil */
+  --sidebar-w: 264px;
+  --topbar-h: 60px;
+
+  color-scheme: light;
+
+  /* ---- Mapeo a los tokens de Lucian UX/UI (--ux-*) ---- */
+  --ux-page: var(--bg);
+  --ux-surface: var(--surface);
+  --ux-surface-2: var(--muted);
+  --ux-surface-3: var(--muted-2);
+  --ux-ink: var(--ink);
+  --ux-ink-2: var(--ink2);
+  --ux-ink-3: var(--ink3);
+  --ux-line: var(--line);
+  --ux-line-2: var(--line2);
+  --ux-accent: var(--pri);
+  --ux-accent-2: var(--info);
+  --ux-accent-soft: var(--pri-soft);
+  --ux-accent-ink: #ffffff;
+  --ux-mint: var(--ok);
+  --ux-warn: var(--warn);
+  --ux-danger: var(--crit);
+  --ux-glass: rgba(255, 255, 255, 0.6);
+  --ux-glass-line: rgba(255, 255, 255, 0.85);
+  --ux-shadow: rgba(15, 23, 42, 0.14);
+  --ux-shadow-strong: rgba(15, 23, 42, 0.3);
+  --ux-grad: linear-gradient(120deg, var(--pri), var(--prih) 55%, #c2410c);
+  --ux-ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ux-spring: cubic-bezier(0.34, 1.45, 0.64, 1);
+}
+
+/* ---- Tema oscuro ---- */
+:root[data-theme='dark'] {
+  --bg: #0b1220;
+  --surface: #131c2e;
+  --surface-2: #162033;
+  --muted: #1a2438;
+  --muted-2: #21304a;
+  --line: #26324a;
+  --line2: #34415c;
+
+  --ink: #e8eef8;
+  --ink2: #bac6da;
+  --ink3: #8a99b2;
+
+  --pri: #9f1239;
+  --prih: #be123c;
+  --pri-ink: #ff93a6;
+  --pri-soft: #2a1520;
+  --ring: #ff93a6;
+
+  --ok: #10b981;
+  --ok-ink: #6ee7b7;
+  --ok-bg: rgba(5, 150, 105, 0.18);
+  --ok-bd: rgba(5, 150, 105, 0.4);
+  --warn: #f59e0b;
+  --warn-ink: #fcd34d;
+  --warn-bg: rgba(217, 119, 6, 0.18);
+  --warn-bd: rgba(217, 119, 6, 0.4);
+  --crit: #ef4444;
+  --crit-ink: #fca5a5;
+  --crit-bg: rgba(220, 38, 38, 0.18);
+  --crit-bd: rgba(220, 38, 38, 0.4);
+  --info: #3b82f6;
+  --info-ink: #93c5fd;
+  --info-bg: rgba(37, 99, 235, 0.18);
+  --info-bd: rgba(37, 99, 235, 0.4);
+
+  --side: #0f172a;
+  --side-dark: #0b1220;
+
+  --sh1: none;
+  --sh2: 0 4px 10px rgba(0, 0, 0, 0.4);
+  --sh3: 0 20px 30px rgba(0, 0, 0, 0.5);
+
+  color-scheme: dark;
+
+  --ux-glass: rgba(255, 255, 255, 0.07);
+  --ux-glass-line: rgba(255, 255, 255, 0.18);
+  --ux-shadow: rgba(0, 0, 0, 0.45);
+  --ux-shadow-strong: rgba(0, 0, 0, 0.72);
+  --ux-accent-ink: #ffffff;
+}
+
+/* Auto: sigue al sistema solo si el usuario no fijó un tema. */
+@media (prefers-color-scheme: dark) {
+  :root[data-theme='auto'] {
+    --bg: #0b1220;
+    --surface: #131c2e;
+    --surface-2: #162033;
+    --muted: #1a2438;
+    --muted-2: #21304a;
+    --line: #26324a;
+    --line2: #34415c;
+    --ink: #e8eef8;
+    --ink2: #bac6da;
+    --ink3: #8a99b2;
+    --pri: #9f1239;
+    --prih: #be123c;
+    --pri-ink: #ff93a6;
+    --pri-soft: #2a1520;
+    --ring: #ff93a6;
+    --ok: #10b981;
+    --ok-ink: #6ee7b7;
+    --ok-bg: rgba(5, 150, 105, 0.18);
+    --ok-bd: rgba(5, 150, 105, 0.4);
+    --warn: #f59e0b;
+    --warn-ink: #fcd34d;
+    --warn-bg: rgba(217, 119, 6, 0.18);
+    --warn-bd: rgba(217, 119, 6, 0.4);
+    --crit: #ef4444;
+    --crit-ink: #fca5a5;
+    --crit-bg: rgba(220, 38, 38, 0.18);
+    --crit-bd: rgba(220, 38, 38, 0.4);
+    --info: #3b82f6;
+    --info-ink: #93c5fd;
+    --info-bg: rgba(37, 99, 235, 0.18);
+    --info-bd: rgba(37, 99, 235, 0.4);
+    --side: #0f172a;
+    --side-dark: #0b1220;
+    --sh1: none;
+    --sh2: 0 4px 10px rgba(0, 0, 0, 0.4);
+    --sh3: 0 20px 30px rgba(0, 0, 0, 0.5);
+    color-scheme: dark;
+    --ux-glass: rgba(255, 255, 255, 0.07);
+    --ux-glass-line: rgba(255, 255, 255, 0.18);
+    --ux-shadow: rgba(0, 0, 0, 0.45);
+    --ux-shadow-strong: rgba(0, 0, 0, 0.72);
+  }
+}

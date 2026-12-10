@@ -1,0 +1,1302 @@
+/* ==========================================================================
+   CheSystem · Elementos de Lucian UX/UI portados
+   --------------------------------------------------------------------------
+   Cada bloque está adaptado a la identidad de CheSystem y a los tokens --ux-*
+   definidos en tokens.css. Los estilos originales son:
+
+     #070 Stacking toasts            → MIT License (c) 2026 Seokwoooo
+     #269 Type-the-name delete       → MIT License (c) 2026 Seokwoooo
+     #092 Empty search               → MIT License (c) 2026 Seokwoooo
+     #018 Rolling quantity stepper   → MIT License (c) 2026 Seokwoooo
+     #081 Payment ring and check     → MIT License (c) 2026 Seokwoooo
+     #041 Notched bottom tab bar     → MIT License (c) 2026 Seokwoooo
+     #091 Offline message queue      → MIT License (c) 2026 Seokwoooo
+     #098 Live metric                → MIT License (c) 2026 Seokwoooo
+
+   https://lucianlabs.dev/uxui-prompt
+   ========================================================================== */
+
+/* ==========================================================================
+   #070 · Stacking toasts
+   Adaptado: anclado abajo a la derecha (y sobre la barra inferior en móvil).
+   Los toasts se apilan en columna, el más nuevo al frente. Se mantienen todos
+   legibles en vez de esconder los anteriores.
+   ========================================================================== */
+.lx-toasts {
+  position: fixed;
+  right: 16px;
+  bottom: calc(16px + env(safe-area-inset-bottom));
+  z-index: 90;
+  width: min(380px, calc(100vw - 32px));
+  pointer-events: none;
+}
+
+.lx-toasts__live {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.lx-toasts__stack {
+  display: flex;
+  flex-direction: column-reverse;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.lx-toast {
+  --c: var(--ux-accent);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 64px;
+  padding: 12px 10px 12px 14px;
+  border-radius: 18px;
+  background: var(--ux-surface);
+  box-shadow: 0 0 0 1px var(--ux-line), 0 16px 30px -18px var(--ux-shadow-strong);
+  overflow: hidden;
+  animation: lx-toast-in 0.45s var(--ux-spring) backwards;
+  animation-delay: calc(var(--i) * 60ms);
+}
+
+@keyframes lx-toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.94);
+  }
+}
+
+.lx-toast--ok {
+  --c: var(--ux-mint);
+}
+.lx-toast--error {
+  --c: var(--ux-danger);
+}
+.lx-toast--warn {
+  --c: var(--ux-warn);
+}
+.lx-toast--info {
+  --c: var(--ux-accent);
+}
+.lx-toast--loading {
+  --c: var(--ux-warn);
+}
+
+.lx-toast__icon {
+  width: 36px;
+  height: 36px;
+  flex: none;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--c) 15%, transparent);
+  color: var(--c);
+}
+
+.lx-toast__icon svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.lx-toast__spinner {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2.5px solid currentColor;
+  border-right-color: transparent;
+  animation: lx-spin 0.7s linear infinite;
+}
+
+@keyframes lx-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.lx-toast__text {
+  flex: 1;
+  min-width: 0;
+}
+
+.lx-toast__text b {
+  display: block;
+  font-size: 14px;
+  font-weight: 780;
+  letter-spacing: -0.01em;
+}
+
+.lx-toast__text small {
+  display: block;
+  margin-top: 2px;
+  font-size: 12.5px;
+  font-weight: 550;
+  color: var(--ux-ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lx-toast__action {
+  height: 34px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 10px;
+  background: var(--ux-surface-2);
+  font-size: 12.5px;
+  font-weight: 750;
+  color: var(--ux-ink);
+}
+
+.lx-toast__action:hover {
+  background: var(--ux-surface-3);
+}
+
+.lx-toast__close {
+  width: 34px;
+  height: 34px;
+  flex: none;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: none;
+  color: var(--ux-ink-3);
+}
+
+.lx-toast__close:hover {
+  background: var(--ux-surface-2);
+  color: var(--ux-ink);
+}
+
+.lx-toast__close svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+/* Barra de progreso del auto-cierre (decorativa). */
+.lx-toast::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2px;
+  width: 100%;
+  background: var(--c);
+  opacity: 0.35;
+  transform-origin: 0 50%;
+  animation: lx-toast-bar 5s linear forwards;
+}
+
+@keyframes lx-toast-bar {
+  from {
+    transform: scaleX(1);
+  }
+  to {
+    transform: scaleX(0);
+  }
+}
+
+@media (max-width: 760px) {
+  .lx-toasts {
+    left: 12px;
+    right: 12px;
+    bottom: calc(88px + env(safe-area-inset-bottom));
+    width: auto;
+  }
+}
+
+/* ==========================================================================
+   #269 · Type-the-name delete confirmation
+   Adaptado: diálogo modal centrado y reutilizable por `useConfirm()`.
+   ========================================================================== */
+.lx-confirm {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+}
+
+.lx-confirm__dim {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 10, 20, 0.5);
+  backdrop-filter: blur(2px);
+  animation: lx-fade 0.2s ease-out;
+}
+
+.lx-confirm__box {
+  position: relative;
+  width: min(420px, 100%);
+  padding: 22px;
+  border-radius: 22px;
+  background: var(--ux-surface);
+  box-shadow: 0 30px 60px -20px rgba(0, 0, 0, 0.5), 0 0 0 1px var(--ux-line);
+  animation: lx-confirm-in 0.35s var(--ux-spring);
+}
+
+@keyframes lx-confirm-in {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.96);
+  }
+}
+
+@keyframes lx-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.lx-confirm__title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-align: left;
+}
+
+.lx-confirm__mark {
+  width: 26px;
+  height: 26px;
+  flex: none;
+  border-radius: 9px;
+  display: grid;
+  place-items: center;
+  background: var(--ux-surface-2);
+  color: var(--ux-ink-3);
+  font-size: 15px;
+  font-weight: 900;
+}
+
+.lx-confirm__box.is-danger .lx-confirm__mark {
+  background: color-mix(in srgb, var(--ux-danger) 15%, transparent);
+  color: var(--ux-danger);
+}
+
+.lx-confirm__desc {
+  margin-top: 10px;
+  font-size: 13.5px;
+  line-height: 1.55;
+  color: var(--ux-ink-2);
+}
+
+.lx-confirm__hint {
+  margin-top: 14px;
+  font-size: 13px;
+  color: var(--ux-ink-2);
+}
+
+.lx-confirm__hint b {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: var(--ux-surface-2);
+}
+
+.lx-confirm__input {
+  display: block;
+  width: 100%;
+  height: 46px;
+  margin-top: 8px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--ux-surface-2);
+  box-shadow: inset 0 0 0 1.5px var(--ux-line);
+  color: var(--ux-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.lx-confirm__input:focus {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--ux-danger);
+}
+
+.lx-confirm__actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 18px;
+}
+
+.lx-confirm__actions .btn {
+  flex: 1;
+}
+
+/* ==========================================================================
+   #092 · Empty search that loosens filters
+   Adaptado: estado vacío genérico con lupa que barre los estantes y
+   sugerencias accionables.
+   ========================================================================== */
+.lx-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 28px 16px;
+}
+
+.lx-empty.is-compact {
+  padding: 16px 12px;
+}
+
+.lx-empty__art {
+  width: 150px;
+  height: 92px;
+}
+
+.lx-empty__art svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.lx-empty__shelf {
+  stroke: var(--ux-line-2);
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 2 9;
+}
+
+.lx-empty__lens {
+  animation: lx-empty-scan 3.6s ease-in-out infinite;
+}
+
+@keyframes lx-empty-scan {
+  0%,
+  100% {
+    transform: translate(0, 0) rotate(0deg);
+  }
+  25% {
+    transform: translate(46px, 10px) rotate(8deg);
+  }
+  50% {
+    transform: translate(78px, -4px) rotate(-4deg);
+  }
+  75% {
+    transform: translate(30px, -8px) rotate(-10deg);
+  }
+}
+
+.lx-empty__lens circle {
+  fill: color-mix(in srgb, var(--ux-accent) 12%, transparent);
+  stroke: var(--ux-ink);
+  stroke-width: 5;
+}
+
+.lx-empty__lens path {
+  stroke: var(--ux-ink);
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.lx-empty__lens .lx-empty__glare {
+  fill: none;
+  stroke: #fff;
+  stroke-opacity: 0.7;
+  stroke-width: 3;
+}
+
+.lx-empty__title {
+  margin: 10px 0 0;
+  font-size: 16.5px;
+  font-weight: 850;
+  letter-spacing: -0.03em;
+}
+
+.lx-empty__desc {
+  margin: 4px 0 0;
+  max-width: 380px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ux-ink-3);
+}
+
+.lx-empty__suggestions {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  max-width: 340px;
+  margin-top: 16px;
+}
+
+.lx-empty__suggestion {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px 0 14px;
+  border: 0;
+  border-radius: 14px;
+  background: var(--ux-surface-2);
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ux-ink-2);
+  text-align: left;
+  animation: lx-empty-up 0.45s var(--ux-spring) backwards;
+  animation-delay: calc(var(--i) * 80ms + 0.1s);
+}
+
+.lx-empty__suggestion:hover {
+  background: var(--ux-surface-3);
+  color: var(--ux-ink);
+}
+
+.lx-empty__suggestion span {
+  flex: 1;
+}
+
+.lx-empty__suggestion svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.3s var(--ux-spring);
+}
+
+.lx-empty__suggestion:hover svg {
+  transform: translateX(3px);
+}
+
+@keyframes lx-empty-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+
+.lx-empty__action {
+  margin-top: 18px;
+}
+
+/* ==========================================================================
+   #018 · Rolling quantity stepper
+   Adaptado: 34 px por dígito, targets táctiles de 44 px y variante compacta.
+   ========================================================================== */
+.lx-step {
+  display: inline-flex;
+  align-items: center;
+  height: 46px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--ux-surface);
+  box-shadow: 0 0 0 1px var(--ux-line), 0 10px 20px -18px var(--ux-shadow-strong);
+}
+
+.lx-step.is-shake {
+  animation: lx-step-no 0.42s var(--ux-ease);
+}
+
+@keyframes lx-step-no {
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
+}
+
+.lx-step__btn {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ux-surface-2);
+  color: var(--ux-ink);
+  transition: transform 0.35s var(--ux-spring), background-color 0.25s var(--ux-ease);
+}
+
+.lx-step__btn:hover {
+  background: var(--ux-surface-3);
+}
+
+.lx-step__btn:active {
+  transform: scale(0.88);
+}
+
+.lx-step__btn[disabled] {
+  opacity: 0.4;
+}
+
+.lx-step__btn--plus {
+  background: var(--ux-ink);
+  color: var(--ux-page);
+}
+
+.lx-step__num {
+  display: flex;
+  justify-content: center;
+  min-width: 52px;
+  height: 34px;
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: 780;
+  line-height: 34px;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.02em;
+}
+
+.lx-step__col {
+  display: flex;
+  height: 34px;
+  overflow: hidden;
+  justify-content: center;
+  transition: width 0.35s var(--ux-ease), opacity 0.25s;
+}
+
+.lx-step__track {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--d) * -34px));
+  transition: transform 0.55s var(--ux-spring);
+}
+
+.lx-step__track > span {
+  height: 34px;
+  line-height: 34px;
+  text-align: center;
+}
+
+/* ==========================================================================
+   #098 · Live metric with rolling digits
+   Adaptado: KPI de tablero, con etiqueta, dígitos que ruedan y tendencia.
+   ========================================================================== */
+.lx-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 16px 18px;
+  border-radius: var(--r-lg);
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), var(--sh1);
+}
+
+.lx-kpi--pri {
+  background: linear-gradient(135deg, var(--pri) 0%, #be123c 100%);
+  box-shadow: 0 10px 24px -16px rgba(136, 19, 55, 0.7);
+  color: #fff;
+}
+.lx-kpi--pri .lx-kpi__label,
+.lx-kpi--pri .lx-kpi__hint {
+  color: rgba(255, 255, 255, 0.78);
+}
+.lx-kpi--crit .lx-kpi__label {
+  color: var(--crit-ink);
+}
+.lx-kpi--crit .lx-kpi__num {
+  color: var(--crit-ink);
+}
+
+.lx-kpi__label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--ink3);
+}
+
+.lx-kpi__value {
+  display: flex;
+  align-items: flex-end;
+  height: 42px;
+  overflow: hidden;
+  margin-top: 2px;
+  -webkit-mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+  mask-image: linear-gradient(transparent, #000 12%, #000 88%, transparent);
+}
+
+.lx-kpi__num {
+  display: flex;
+  align-items: flex-start;
+  height: 42px;
+  font-size: 32px;
+  font-weight: 820;
+  letter-spacing: -0.035em;
+  line-height: 42px;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.lx-kpi__col {
+  display: inline-flex;
+  flex-direction: column;
+  height: 42px;
+  overflow: hidden;
+}
+
+.lx-kpi__track {
+  display: flex;
+  flex-direction: column;
+  transform: translateY(calc(var(--d) * -42px));
+  transition: transform 0.9s cubic-bezier(0.3, 1.25, 0.5, 1);
+  transition-delay: calc(var(--i) * 45ms);
+}
+
+.lx-kpi__track > span {
+  height: 42px;
+}
+
+.lx-kpi__sym {
+  display: inline-block;
+}
+
+.lx-kpi__sym.is-sm {
+  font-size: 20px;
+  margin-left: 2px;
+  align-self: center;
+  line-height: 42px;
+}
+
+.lx-kpi__foot {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  margin-top: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink3);
+}
+
+.lx-kpi__badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--ok) 15%, transparent);
+  color: var(--ok-ink);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+.lx-kpi__badge.is-down {
+  background: color-mix(in srgb, var(--crit) 15%, transparent);
+  color: var(--crit-ink);
+}
+
+.lx-kpi__hint {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.lx-kpi--pri .lx-kpi__badge {
+  background: rgba(255, 255, 255, 0.18);
+  color: #fff;
+}
+
+/* ==========================================================================
+   #091 · Offline message queue
+   Adaptado: chip compacto para la barra superior. Los arcos de Wi-Fi laten
+   cuando busca señal y el chip se pone verde al reconectar.
+   ========================================================================== */
+.lx-offline {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 4px 12px 4px 6px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: #fff;
+  transition: background-color 0.4s, color 0.4s;
+}
+
+.lx-offline--ok {
+  background: var(--ok);
+}
+
+.lx-offline__icon {
+  width: 30px;
+  height: 30px;
+  flex: none;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: rgba(255, 255, 255, 0.13);
+}
+
+.lx-offline__icon svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+}
+
+.lx-offline__icon .a {
+  opacity: 0.3;
+}
+
+.lx-offline--offline .lx-offline__icon .a {
+  animation: lx-wifi-scan 1.8s ease-in-out infinite;
+}
+
+.lx-offline--pending .lx-offline__icon .a {
+  animation: lx-wifi-scan 0.9s ease-in-out infinite;
+}
+
+.lx-offline__icon .a2 {
+  animation-delay: 0.2s !important;
+}
+.lx-offline__icon .a3 {
+  animation-delay: 0.4s !important;
+}
+
+.lx-offline__icon .cross {
+  stroke-dasharray: 24;
+}
+
+@keyframes lx-wifi-scan {
+  30% {
+    opacity: 1;
+  }
+  70%,
+  100% {
+    opacity: 0.3;
+  }
+}
+
+.lx-offline__text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.2;
+  min-width: 0;
+}
+
+.lx-offline__text b {
+  font-size: 12.5px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+
+.lx-offline__text small {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.72;
+  white-space: nowrap;
+}
+
+.lx-offline__action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border: 0;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.16);
+  color: inherit;
+  font-size: 11.5px;
+  font-weight: 800;
+}
+
+.lx-offline__action:hover {
+  background: rgba(255, 255, 255, 0.26);
+}
+
+.lx-offline__action[disabled] {
+  opacity: 0.6;
+}
+
+@media (max-width: 900px) {
+  .lx-offline__text small {
+    display: none;
+  }
+  .lx-offline__text b {
+    font-size: 12px;
+  }
+}
+
+@media (max-width: 620px) {
+  .lx-offline__text {
+    display: none;
+  }
+  .lx-offline {
+    padding: 4px;
+    min-height: 40px;
+  }
+}
+
+/* ==========================================================================
+   #081 · Payment ring and check
+   Adaptado: overlay de pantalla completa con resumen, anillo de progreso,
+   check dibujado y comprobante que sube al terminar.
+   ========================================================================== */
+.lx-pay {
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  display: grid;
+  place-items: center;
+  padding: 16px;
+  background: rgba(10, 10, 20, 0.55);
+  backdrop-filter: blur(3px);
+  animation: lx-fade 0.25s ease-out;
+}
+
+.lx-pay__box {
+  position: relative;
+  width: min(360px, 100%);
+  min-height: 470px;
+  display: flex;
+  flex-direction: column;
+  padding: 22px 20px 20px;
+  border-radius: 26px;
+  background: var(--ux-surface);
+  box-shadow: 0 0 0 1px var(--ux-line), 0 30px 60px -36px var(--ux-shadow-strong);
+  overflow: hidden;
+}
+
+.lx-pay__summary {
+  width: 100%;
+  padding: 14px;
+  border-radius: 18px;
+  background: var(--ux-surface-2);
+  transition: opacity 0.4s, transform 0.5s var(--ux-ease);
+}
+
+.lx-pay__summary div {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ux-ink-2);
+  padding: 3px 0;
+}
+
+.lx-pay__summary div.t {
+  margin-top: 6px;
+  padding-top: 10px;
+  border-top: 1px dashed var(--ux-line-2);
+  font-size: 16px;
+  font-weight: 850;
+  color: var(--ux-ink);
+}
+
+.lx-pay__method {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1.5px var(--ux-line-2);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lx-pay__method small {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ux-ink-3);
+}
+
+.lx-pay__steps {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  margin: 18px 0 4px;
+  height: 22px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--ux-ink-3);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.lx-pay.is-run .lx-pay__steps,
+.lx-pay.is-ok .lx-pay__steps {
+  opacity: 1;
+}
+
+.lx-pay__steps span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: color 0.3s;
+}
+
+.lx-pay__steps span::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ux-line-2);
+  transition: background-color 0.3s, transform 0.4s var(--ux-spring);
+}
+
+.lx-pay__steps span.on {
+  color: var(--ux-ink);
+}
+
+.lx-pay__steps span.on::before {
+  background: var(--ux-accent);
+  transform: scale(1.3);
+}
+
+.lx-pay.is-ok .lx-pay__steps span.on::before {
+  background: var(--ux-mint);
+}
+
+.lx-pay__stage {
+  position: relative;
+  width: 100%;
+  flex: 1;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  margin-top: 16px;
+}
+
+.lx-pay__go {
+  position: relative;
+  width: 100%;
+  height: 56px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--ux-ink);
+  color: var(--ux-page);
+  font-size: 15.5px;
+  font-weight: 800;
+  transition: width 0.5s var(--ux-spring), border-radius 0.5s var(--ux-spring),
+    background-color 0.4s;
+  overflow: hidden;
+}
+
+.lx-pay__go span {
+  transition: opacity 0.2s;
+}
+
+.lx-pay.is-run .lx-pay__go,
+.lx-pay.is-ok .lx-pay__go {
+  width: 56px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.lx-pay.is-run .lx-pay__go span,
+.lx-pay.is-ok .lx-pay__go span {
+  opacity: 0;
+}
+
+.lx-pay__ring {
+  pointer-events: none;
+  position: absolute;
+  left: 50%;
+  bottom: -8px;
+  width: 76px;
+  height: 76px;
+  margin-left: -38px;
+  transform: rotate(-90deg);
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.lx-pay.is-run .lx-pay__ring,
+.lx-pay.is-ok .lx-pay__ring {
+  opacity: 1;
+  transition-delay: 0.25s;
+}
+
+.lx-pay__ring circle {
+  fill: none;
+  stroke-width: 5;
+  stroke-linecap: round;
+}
+
+.lx-pay__ring .t {
+  stroke: var(--ux-surface-3);
+}
+
+.lx-pay__ring .p {
+  stroke: var(--ux-accent);
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+}
+
+.lx-pay.is-run .lx-pay__ring .p {
+  animation: lx-pay-fill 2.4s ease-in-out forwards;
+}
+
+.lx-pay.is-ok .lx-pay__ring .p {
+  stroke: var(--ux-mint);
+  stroke-dashoffset: 0;
+}
+
+@keyframes lx-pay-fill {
+  to {
+    stroke-dashoffset: 6;
+  }
+}
+
+.lx-pay__check {
+  position: absolute;
+  left: 50%;
+  bottom: 18px;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  fill: none;
+  stroke: var(--ux-page);
+  stroke-width: 3.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+
+.lx-pay__check path {
+  stroke-dasharray: 24;
+  stroke-dashoffset: 24;
+  transition: stroke-dashoffset 0.45s var(--ux-ease) 0.2s;
+}
+
+.lx-pay.is-ok .lx-pay__check {
+  stroke: var(--ux-accent-ink);
+}
+
+.lx-pay.is-ok .lx-pay__check path {
+  stroke-dashoffset: 0;
+}
+
+.lx-pay__receipt {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: 14px;
+  top: 56px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  padding: 18px 16px 14px;
+  border-radius: 20px;
+  background: var(--ux-surface-2);
+  transform: translateY(112%);
+  transition: transform 0.6s var(--ux-spring);
+  text-align: center;
+}
+
+.lx-pay.is-rec .lx-pay__receipt {
+  transform: none;
+}
+
+.lx-pay.is-rec .lx-pay__summary,
+.lx-pay.is-rec .lx-pay__method,
+.lx-pay.is-rec .lx-pay__steps {
+  opacity: 0;
+  transform: translateY(-20px);
+  transition: opacity 0.4s, transform 0.5s var(--ux-ease);
+}
+
+.lx-pay.is-rec .lx-pay__stage {
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+
+.lx-pay__receipt-icon {
+  width: 58px;
+  height: 58px;
+  margin: 0 auto 12px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--ux-mint);
+  color: var(--ux-accent-ink);
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--ux-mint) 16%, transparent);
+}
+
+.lx-pay__receipt h2 {
+  font-size: 19px;
+  font-weight: 850;
+  letter-spacing: -0.035em;
+}
+
+.lx-pay__receipt > p {
+  margin: 4px 0 12px;
+  font-size: 12.5px;
+  color: var(--ux-ink-3);
+}
+
+.lx-pay__receipt dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 5px 12px;
+  margin: 0 0 14px;
+  text-align: left;
+  font-size: 12.5px;
+}
+
+.lx-pay__receipt dt {
+  color: var(--ux-ink-3);
+  font-weight: 600;
+}
+
+.lx-pay__receipt dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+.lx-pay__receipt dd.strong {
+  font-size: 15px;
+  font-weight: 850;
+}
+
+/* ==========================================================================
+   #041 · Notched bottom tab bar
+   Adaptado: barra fija con recorte y burbuja que sigue a la pestaña activa.
+   ========================================================================== */
+.tabbar {
+  --n: 5;
+  --i: 0;
+  --x: calc(14px + (100% - 28px) * (var(--i) + 0.5) / var(--n));
+  position: fixed;
+  left: 12px;
+  right: 12px;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  z-index: 60;
+  height: 78px;
+  display: none;
+}
+
+.tabbar__bar {
+  position: absolute;
+  inset: 0;
+  border-radius: 24px;
+  background: var(--surface);
+  box-shadow: 0 0 0 1px var(--line), 0 24px 40px -24px var(--ux-shadow-strong);
+  -webkit-mask: radial-gradient(circle 34px at var(--x) -2px, transparent 97%, #000 100%);
+  mask: radial-gradient(circle 34px at var(--x) -2px, transparent 97%, #000 100%);
+}
+
+/* La burbuja va detrás de la barra: el recorte de la máscara la deja ver,
+   como una lente que asoma por el hueco. */
+.tabbar::before {
+  content: '';
+  position: absolute;
+  left: var(--x);
+  top: -33px;
+  width: 58px;
+  height: 58px;
+  margin-left: -29px;
+  border-radius: 50%;
+  background: var(--ux-grad);
+  box-shadow: 0 12px 24px -12px rgba(136, 19, 55, 0.75);
+}
+
+.tabbar__list {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  margin: 0;
+  padding: 0 10px;
+  list-style: none;
+}
+
+.tabbar__list > li {
+  flex: 1;
+  display: flex;
+}
+
+.tabbar__tab {
+  position: relative;
+  flex: 1;
+  height: 100%;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: var(--ink3);
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  padding-bottom: 12px;
+  gap: 3px;
+}
+
+.tabbar__icon {
+  position: absolute;
+  left: 50%;
+  top: 14px;
+  width: 24px;
+  height: 24px;
+  margin-left: -12px;
+  display: grid;
+  place-items: center;
+  transition: transform 0.55s var(--ux-spring), color 0.3s;
+}
+
+.tabbar__tab.is-active .tabbar__icon {
+  transform: translateY(-30px);
+  color: #fff;
+}
+
+.tabbar__label {
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  opacity: 0.85;
+  transition: opacity 0.25s;
+  max-width: 100%;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tabbar__tab.is-active .tabbar__label {
+  opacity: 0;
+}
+
+.tabbar__tab:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: -6px;
+  border-radius: 16px;
+}
+
+@media (max-width: 940px) {
+  .tabbar {
+    display: block;
+  }
+}
