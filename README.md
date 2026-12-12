@@ -20,7 +20,7 @@ Roles (los valida el servidor en cada operación):
 > Estado del proyecto: frontend, API, autenticación, roles, sincronización de
 > todos los módulos (ventas, caja, stock, transferencias, auditoría y ventas
 > perdidas) y reportes del servidor funcionando. Hay tests de integración de la
-> API contra Postgres real (`npm test`). Ver [Despliegue](#despliegue-en-vercel).
+> API contra Postgres real (`npm test`). Ver [Despliegue](#despliegue).
 
 ---
 
@@ -33,29 +33,27 @@ Roles (los valida el servidor en cada operación):
 5. [Probar el modo sin conexión](#probar-el-modo-sin-conexión)
 6. [Instalar como aplicación (PWA)](#instalar-como-aplicación-pwa)
 7. [Respaldo, exportación e importación](#respaldo-exportación-e-importación)
-8. [Backend y Neon Postgres](#backend-y-neon-postgres)
+8. [Conexión con la API](#conexión-con-la-api)
 9. [Arquitectura](#arquitectura)
 10. [Modelo de datos](#modelo-de-datos)
 11. [Diseño y accesibilidad](#diseño-y-accesibilidad)
 12. [Estructura de carpetas](#estructura-de-carpetas)
-13. [Tests](#tests)
-14. [Despliegue en Vercel](#despliegue-en-vercel)
-15. [Problemas frecuentes](#problemas-frecuentes)
+13. [Despliegue](#despliegue)
+14. [Problemas frecuentes](#problemas-frecuentes)
 
 ---
 
 ## Cómo se corre
 
-Requisitos: **Node.js 20 o superior** y npm.
+Este repositorio es **solo el frontend**. La API está en
+[Chesystem-backend](https://github.com/By2Hash/Chesystem-backend): para probar
+todo, levantala primero siguiendo su README (queda en `http://localhost:3001`).
+
+Requisitos: **Node.js 22** y npm.
 
 ```bash
-# desde la raíz del repositorio (CheSystem/)
-npm install     # instala frontend y backend (npm workspaces)
-
-# en otra terminal: la API (necesita backend/.env, ver "Backend y Neon Postgres")
-npm run api     # http://localhost:3001
-
-npm run dev     # servidor de desarrollo en http://localhost:5173
+npm install
+npm run dev     # http://localhost:5173 (usa la API de http://localhost:3001)
 ```
 
 Otros comandos:
@@ -63,13 +61,9 @@ Otros comandos:
 | Comando | Qué hace |
 | --- | --- |
 | `npm run dev` | Servidor de desarrollo con recarga en caliente. |
-| `npm run api` | Levanta la API Express en `http://localhost:3001` con recarga. |
-| `npm run start:api` | Corre la API una sola vez, sin recarga. |
-| `npm run build` | Compila la app en `frontend/dist` y genera el service worker. |
+| `npm run build` | Compila la app en `dist/` y genera el service worker. |
 | `npm run preview` | Sirve la compilación de producción en `http://localhost:4173`. |
 | `npm run lint` | Revisa el código con ESLint (reglas de React Hooks incluidas). |
-| `npm run db:ping` | Prueba la conexión a Neon (requiere `backend/.env`). |
-| `npm test` | Tests de integración de la API (requiere `TEST_DATABASE_URL`, ver [Tests](#tests)). |
 
 ---
 
@@ -274,47 +268,24 @@ Se hace una sola vez, desde el dispositivo con el inventario más completo.
 
 ---
 
-## Backend y Neon Postgres
+## Conexión con la API
 
-El backend es una **API Express** sobre `pg` y es la **fuente de verdad**: valida
-la sesión y el rol en cada pedido, guarda todo en Neon y calcula el stock.
+La API (Express + Neon Postgres) vive en
+[Chesystem-backend](https://github.com/By2Hash/Chesystem-backend) y es la
+**fuente de verdad**: valida la sesión y el rol en cada pedido, guarda todo en
+Neon y calcula el stock. El detalle de rutas, variables y despliegue está en su
+README.
 
-```bash
-# 1. Crear el archivo de entorno (nunca se versiona)
-cp backend/.env.example backend/.env     # Windows: copy backend\.env.example backend\.env
+**Dónde busca la API el frontend:**
 
-# 2. Completar DATABASE_URL (Neon → Connect → Pooled connection) y JWT_SECRET:
-node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
+| Situación | Dirección |
+| --- | --- |
+| `npm run dev` sin configurar nada | `http://localhost:3001` |
+| Build de producción | la que diga `VITE_API_URL` **al compilar** |
 
-# 3. Probar la conexión
-npm run db:ping
-
-# 4. Crear/actualizar las tablas (idempotente: se puede correr varias veces)
-npm run db:schema --workspace backend -- --si
-```
-
-Para levantar la API:
-
-```bash
-npm run api        # node --watch → http://localhost:3001
-npm run start:api  # una sola ejecución, sin recarga
-```
-
-| Método | Ruta | Quién | Qué hace |
-| --- | --- | --- | --- |
-| GET | `/api/health` | público | Estado del servicio y de Postgres (200 / 503). |
-| GET | `/api/auth/estado` | público | ¿El sistema ya tiene sucursales y dueño? |
-| POST | `/api/auth/setup` | público, una sola vez | Crea sucursales y la cuenta del dueño. |
-| POST | `/api/auth/login` | público (10 intentos fallidos / 15 min) | Correo + contraseña → token JWT. |
-| GET | `/api/auth/yo` | sesión | Datos de la persona logueada. |
-| POST | `/api/auth/password` | sesión | Cambiar la propia contraseña. |
-| GET/POST | `/api/usuarios` | dueño | Listar y crear usuarios. |
-| PUT | `/api/usuarios/:id` | dueño | Editar rol, sucursal, estado o contraseña. |
-| POST | `/api/sync/push` | sesión | Sube la cola de operaciones del dispositivo. |
-| GET | `/api/sync/pull?desde=` | sesión | Baja lo que cambió (filtrado por rol y sucursal). |
-| GET | `/api/reportes/ventas?desde=&hasta=&sucursal=` | dueño | Reportes sobre todo el historial. |
-| POST | `/api/inventario/sync` | dueño | Migración: sube el inventario local y FIJA el stock. |
-| GET | `/api/inventario/resumen` | sesión | Cantidades que hay hoy en Neon. |
+Como frontend y backend se publican en dominios distintos, el build de
+producción **necesita** `VITE_API_URL` (ver `.env.example`). Sin ella, la app
+busca la API en su propio dominio y no puede iniciar sesión ni sincronizar.
 
 ### Cómo funciona la sincronización
 
@@ -339,28 +310,6 @@ sucursal, se respeta al autor real). Un usuario desactivado pierde el acceso al
 instante en todos los dispositivos. Los códigos de venta y transferencia llevan
 un identificador del dispositivo (`V-3F2A-0001`) para que dos cajas sin conexión
 no generen el mismo.
-
-Variables en `backend/.env`:
-
-| Variable | Para qué |
-| --- | --- |
-| `DATABASE_URL` | Connection string *pooled* de Neon. |
-| `JWT_SECRET` | Clave para firmar las sesiones. **Obligatoria en producción** (mínimo 32 caracteres). |
-| `JWT_EXPIRES_IN` | Duración de la sesión (`7d` por defecto). |
-| `PORT` | Puerto de la API (3001 por defecto). |
-| `CORS_ORIGIN` | Orígenes permitidos, separados por coma. |
-| `NODE_ENV` | `development` o `production`. |
-
-`backend/.env.example` sí se versiona y tiene que quedar **sin credenciales**;
-el `.env` real está en `.gitignore`. La API incluye `helmet`, `cors` con lista
-blanca, límite de intentos de login, contraseñas con bcrypt, 404 y errores en
-JSON, y cierre ordenado del pool con `SIGINT`/`SIGTERM`.
-
-En desarrollo el frontend apunta a `http://localhost:3001`; en producción usa el
-mismo dominio (`/api`). Se puede forzar con `VITE_API_URL` en un `.env` del
-frontend.
-
-`db:schema` sin `--si` solo muestra el SQL; con `--si` lo aplica.
 
 ### Relación entre Neon, el `.sql` y Dexie
 
@@ -507,37 +456,19 @@ Valores de los enums:
 ## Estructura de carpetas
 
 ```
-CheSystem/
-├── backend/                  # API Express + Neon Postgres
-│   ├── db/schema.sql         # esquema canónico de Postgres (fuente de verdad)
-│   └── src/
-│       ├── app.js            # app Express (CORS, JSON, rutas, errores)
-│       ├── server.js         # arranque y cierre ordenado
-│       ├── env.js            # carga de backend/.env
-│       ├── db.js             # pool de Postgres
-│       ├── middleware/       # sesión y permisos, 404 y errores
-│       ├── lib/              # roles, bcrypt/JWT, conversión de formatos
-│       ├── sync/             # operaciones que suben los dispositivos
-│       ├── routes/           # auth, usuarios, sync, reportes, inventario, salud
-│       ├── ping.js           # npm run db:ping
-│       └── apply-schema.js   # npm run db:schema
-│   └── test/api.test.js      # tests de integración (npm test)
-├── api/index.js              # entrada serverless para Vercel
-├── vercel.json               # build del frontend + /api → función
-├── frontend/
-│   ├── public/               # favicon e íconos de la PWA
-│   ├── src/
-│   │   ├── components/       # layout, ui (incluye el escáner) y PageHeader
-│   │   ├── features/         # una carpeta por pantalla
-│   │   ├── lib/              # db, actions, sync, api, auth, backup, spreadsheet…
-│   │   ├── pwa/              # registro del SW, aviso de actualización
-│   │   ├── state/            # contextos (auth, tema, toasts, sync, confirm)
-│   │   ├── styles/           # tokens, base, app y lucian
-│   │   ├── App.jsx           # rutas y guardas por rol
-│   │   └── main.jsx
-│   └── vite.config.js        # Vite + PWA (manifest, service worker)
-├── scripts/make-icons.ps1    # genera los PNG de la PWA
-└── package.json              # workspaces: frontend + backend
+Chesystem-frontend/
+├── public/               # favicon e íconos de la PWA
+├── src/
+│   ├── components/       # layout, ui (incluye el escáner) y PageHeader
+│   ├── features/         # una carpeta por pantalla
+│   ├── lib/              # db, actions, sync, api, auth, backup, spreadsheet…
+│   ├── pwa/              # registro del SW, aviso de actualización
+│   ├── state/            # contextos (auth, tema, toasts, sync, confirm)
+│   ├── styles/           # tokens, base, app y lucian
+│   ├── App.jsx           # rutas y guardas por rol
+│   └── main.jsx
+├── .env.example          # VITE_API_URL
+└── vite.config.js        # Vite + PWA (manifest, service worker)
 ```
 
 Las pantallas se cargan con `React.lazy`: cada una baja su propio fragmento y el
@@ -546,38 +477,19 @@ que después de la primera visita todo funciona sin conexión.
 
 ---
 
-## Tests
+## Despliegue
 
-Tests de integración de la API (`backend/test/api.test.js`) contra un Postgres
-**real**: configuración inicial, login, los dos roles, stock por movimientos,
-importación, alias de productos duplicados sin conexión, ventas y anulaciones
-idempotentes, transferencias, caja, auditoría, bajada incremental, reportes y
-revocación de sesiones.
+El frontend es un sitio estático (`dist/`). Para publicarlo (por ejemplo en
+Cloudflare Workers / Pages):
 
-> ⚠️ Los tests **borran** la base que se les indica. Por eso no usan
-> `DATABASE_URL`: hay que pasarles una base de prueba aparte (por ejemplo, una
-> *branch* de Neon o un Postgres local).
+1. Comando de build: `npm run build` · carpeta de salida: `dist`.
+2. Variable de entorno **de build**: `VITE_API_URL` = dirección del backend
+   (por ejemplo `https://chesystem-backend.<cuenta>.workers.dev`).
+3. Las rutas internas (`/pos`, `/stock`…) tienen que devolver `index.html`
+   (modo *single-page application*).
+4. En el backend, `CORS_ORIGIN` tiene que incluir la dirección del frontend.
 
-```bash
-TEST_DATABASE_URL=postgresql://postgres:postgres@localhost:5432/chesystem_test npm test
-```
-
----
-
-## Despliegue en Vercel
-
-El repositorio está listo para desplegar frontend y API en el **mismo proyecto
-de Vercel** (`vercel.json` + `api/index.js`):
-
-1. Importar el repositorio en Vercel (raíz del repo, sin cambiar el *framework*).
-2. En *Settings → Environment Variables* cargar `DATABASE_URL` (pooled de Neon)
-   y `JWT_SECRET`.
-3. Aplicar el esquema una vez contra la base de producción:
-   `npm run db:schema --workspace backend -- --si` (con ese `DATABASE_URL` en
-   `backend/.env`).
-4. Desplegar. El frontend se sirve desde `frontend/dist` y todo `/api/*` va a la
-   función serverless, que corre la misma app de Express.
-5. Abrir la URL y completar la configuración inicial.
+Los tests de la API están en el repositorio del backend.
 
 ---
 
